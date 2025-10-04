@@ -24,16 +24,16 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
 
         private RiverDef selectedRiver;
 
-        private int startRiverTile;
-        private int endRiverTile;
+        private PlanetTile startRiverTile;
+        private PlanetTile endRiverTile;
 
-        private WorldLayer riversLayer => riversEditor.RiversLayer;
+        private WorldDrawLayer riversLayer => riversEditor.RiversLayer;
         private List<LayerSubMesh> singleTileSubMesh => riversEditor.SingleTileSubMesh;
 
         private bool removeMode;
 
-        private int edgeTile = -1;
-        private List<int> edgeTiles = new List<int>();
+        private PlanetTile edgeTile;
+        private List<PlanetTile> edgeTiles = new List<PlanetTile>();
         private bool setEdgeRiver = false;
 
         private List<RiverDef> avaliableRivers => riversEditor.AvaliableRivers;
@@ -105,8 +105,8 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
                 return;
             }
 
-            int tileID = Find.WorldSelector.selectedTile;
-            List<int> oceansOrLakes = riversEditor.FindOceansOrLakesAround(tileID);
+            PlanetTile tile = Find.WorldSelector.SelectedTile;
+            List<PlanetTile> oceansOrLakes = riversEditor.FindOceansOrLakesAround(tile);
 
             worldEditor.WorldUpdater.RenderSingleTile(oceansOrLakes, WorldMaterials.SelectedTile, singleTileSubMesh);
 
@@ -114,7 +114,7 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
 
             setEdgeRiver = true;
             edgeTiles = oceansOrLakes;
-            edgeTile = tileID;
+            edgeTile = tile;
         }
 
         public override void WindowUpdate()

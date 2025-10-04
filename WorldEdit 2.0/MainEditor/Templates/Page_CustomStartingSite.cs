@@ -103,7 +103,9 @@ namespace WorldEdit_2_0.MainEditor.Templates
                 Vector2 bottomButSize7 = Page.BottomButSize;
                 if (Widgets.ButtonText(new Rect(x3, y2, x4, bottomButSize7.y), "Advanced".Translate()))
                 {
-                    Find.WindowStack.Add(new Dialog_AdvancedGameConfig(Find.WorldInterface.SelectedTile));
+                    // Find.WindowStack.Add(new Dialog_AdvancedGameConfig(Find.WorldInterface.SelectedTile));
+                    var dialog = new Dialog_AdvancedGameConfig();
+                    Find.WindowStack.Add(dialog);
                 }
                 float num10 = num7;
                 Vector2 bottomButSize8 = Page.BottomButSize;

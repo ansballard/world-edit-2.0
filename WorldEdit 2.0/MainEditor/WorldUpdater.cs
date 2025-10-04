@@ -29,17 +29,17 @@ namespace WorldEdit_2_0.MainEditor
             Find.World.renderer.SetAllLayersDirty();
         }
 
-        public void UpdateLayer(WorldLayer layer)
+        public void UpdateLayer(WorldDrawLayer layer)
         {
             layer.RegenerateNow();
         }
 
-        public void RenderSingleTile(int tileID, Material drawMaterial, List<LayerSubMesh> subMeshes)
+        public void RenderSingleTile(PlanetTile tile, Material drawMaterial, List<LayerSubMesh> subMeshes)
         {
             LayerSubMesh subMesh = GetSubMesh(drawMaterial, subMeshes);
 
             List<Vector3> verts = new List<Vector3>();
-            Find.WorldGrid.GetTileVertices(tileID, verts);
+            Find.WorldGrid.GetTileVertices(tile, verts);
 
             int count = subMesh.verts.Count;
             int i = 0;
@@ -59,16 +59,17 @@ namespace WorldEdit_2_0.MainEditor
             FinalizeMesh(MeshParts.All, subMesh);
         }
 
-        public void RenderSingleTile(List<int> tileIDs, Material drawMaterial, List<LayerSubMesh> subMeshes)
+        public void RenderSingleTile(List<PlanetTile> tiles, Material drawMaterial, List<LayerSubMesh> subMeshes)
         {
-            foreach (var tileID in tileIDs)
+            foreach (var tile in tiles)
             {
-                RenderSingleTile(tileID, drawMaterial, subMeshes);
+                RenderSingleTile(tile, drawMaterial, subMeshes);
             }
         }
 
         public void RenderSingleHill(int tileID, List<LayerSubMesh> subMeshes)
         {
+            var random = new System.Random();
             WorldGrid grid = Find.WorldGrid;
             Tile tile = grid[tileID];
             Material material = WorldMaterials.SmallHills;
@@ -98,8 +99,9 @@ namespace WorldEdit_2_0.MainEditor
 
             Vector3 posForTangents = tileCenter;
             float magnitude = tileCenter.magnitude;
-            tileCenter = (tileCenter + Rand.UnitVector3 * floatRange.RandomInRange * grid.averageTileSize).normalized * magnitude;
-            WorldRendererUtility.PrintQuadTangentialToPlanet(tileCenter, posForTangents, BaseSizeRange.RandomInRange * grid.averageTileSize, 0.005f, subMesh, counterClockwise: false, randomizeRotation: true, printUVs: false);
+            tileCenter = (tileCenter + Rand.UnitVector3 * floatRange.RandomInRange * grid.AverageTileSize).normalized * magnitude;
+            var rotation = random.Next(0, 359);
+            WorldRendererUtility.PrintQuadTangentialToPlanet(tileCenter, posForTangents, BaseSizeRange.RandomInRange * grid.AverageTileSize, 0.005f, subMesh, counterClockwise: false, rotation: rotation, printUVs: false);
             IntVec2 texturesInAtlas = TexturesInAtlas;
             int indexX = Rand.Range(0, texturesInAtlas.x);
             IntVec2 texturesInAtlas2 = TexturesInAtlas;

@@ -76,8 +76,8 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
             biomeDefSize = tileEditor.AvaliableBiomes.Count * 25;
 
-            terrainSubMeshes = tileEditor.LayersSubMeshes["WorldLayer_Terrain"];
-            hillinessSubMeshes = tileEditor.LayersSubMeshes["WorldLayer_Hills"];
+            terrainSubMeshes = tileEditor.LayersSubMeshes?["WorldLayer_Terrain"];
+            hillinessSubMeshes = tileEditor.LayersSubMeshes?["WorldLayer_Hills"];
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -104,37 +104,47 @@ namespace WorldEdit_2_0.MainEditor.Tiles
             Widgets.Label(new Rect(80, 25, 50, 20), Translator.Translate("TileEditorWindow_Biome"));
             Rect scrollRect = new Rect(0, 45, 250, 220);
             Rect scrollVertRect = new Rect(0, 0, scrollRect.x, biomeDefSize);
-            Widgets.BeginScrollView(scrollRect, ref scrollPosition, scrollVertRect);
             int yButtonPos = 5;
-            Text.Font = GameFont.Small;
-            if (Widgets.ButtonText(new Rect(0, yButtonPos, 230, 20), Translator.Translate("TileEditorWindow_NoText")))
+            try
             {
-                selectedBiome = null;
-            }
-            if(selectedBiome == null)
-            {
-                GUI.color = Color.white;
-                Widgets.DrawBox(new Rect(0, yButtonPos, 230, 20), 2);
-            }
-            yButtonPos += 25;
-            foreach (BiomeDef def in tileEditor.AvaliableBiomes)
-            {
-                Rect buttonRect = new Rect(0, yButtonPos, 230, 20);
-
-                if (Widgets.ButtonText(buttonRect, def.label))
+                Widgets.BeginScrollView(scrollRect, ref scrollPosition, scrollVertRect);
+                Text.Font = GameFont.Small;
+                if (Widgets.ButtonText(new Rect(0, yButtonPos, 230, 20),
+                        Translator.Translate("TileEditorWindow_NoText")))
                 {
-                    selectedBiome = def;
+                    selectedBiome = null;
                 }
 
-                if (def == selectedBiome)
+                if (selectedBiome == null)
                 {
                     GUI.color = Color.white;
-                    Widgets.DrawBox(buttonRect, 2);
+                    Widgets.DrawBox(new Rect(0, yButtonPos, 230, 20), 2);
                 }
 
-                yButtonPos += 22;
+                yButtonPos += 25;
+                foreach (BiomeDef def in tileEditor.AvaliableBiomes)
+                {
+                    Rect buttonRect = new Rect(0, yButtonPos, 230, 20);
+
+                    if (Widgets.ButtonText(buttonRect, def.label))
+                    {
+                        selectedBiome = def;
+                    }
+
+                    if (def == selectedBiome)
+                    {
+                        GUI.color = Color.white;
+                        Widgets.DrawBox(buttonRect, 2);
+                    }
+
+                    yButtonPos += 22;
+                }
             }
-            Widgets.EndScrollView();
+            finally
+            {
+                Widgets.EndScrollView();
+            }
+
             if (Widgets.ButtonText(new Rect(0, 275, 250, 20), "TileEditorWindow_SetBiomeToWholeMap".Translate()))
             {
                 tileEditor.SetBiomeToWholeMap(selectedBiome, false);
@@ -142,11 +152,11 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
             Widgets.Label(new Rect(380, 25, 50, 20), Translator.Translate("TileEditorWindow_Hilliness"));
             yButtonPos = 50;
-            foreach (Hilliness hillines in Enum.GetValues(typeof(Hilliness)))
+            foreach (Hilliness hilliness in Enum.GetValues(typeof(Hilliness)))
             {
-                if (Widgets.RadioButtonLabeled(new Rect(260, yButtonPos, 310, 20), hillines == Hilliness.Undefined ? "TileEditorWindow_Undefined".Translate().RawText : hillines.GetLabel(), hillines == selectedHilliness))
+                if (Widgets.RadioButtonLabeled(new Rect(260, yButtonPos, 310, 20), hilliness == Hilliness.Undefined ? "TileEditorWindow_Undefined".Translate().RawText : hilliness.GetLabel(), hilliness == selectedHilliness))
                 {
-                    selectedHilliness = hillines;
+                    selectedHilliness = hilliness;
                 }
                 yButtonPos += 25;
             }
@@ -189,19 +199,26 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                 int size = customRocksTmp.Count * 22;
                 Rect scrollRectFact = new Rect(260, yButtonPos, 310, 190);
                 Rect scrollVertRectFact = new Rect(0, 0, scrollRectFact.x, size);
-                Widgets.BeginScrollView(scrollRectFact, ref scrollPositionNaturalRocks, scrollVertRectFact);
-                int y = 0;
-                for (int i = 0; i < customRocksTmp.Count; i++)
+                try
                 {
-                    ThingDef d = customRocksTmp[i];
-                    Widgets.Label(new Rect(0, y, 280, 20), d.LabelCap);
-                    if (Widgets.ButtonText(new Rect(290, y, 20, 20), "X"))
+                    Widgets.BeginScrollView(scrollRectFact, ref scrollPositionNaturalRocks, scrollVertRectFact);
+                    int y = 0;
+                    for (int i = 0; i < customRocksTmp.Count; i++)
                     {
-                        customRocksTmp.Remove(d);
+                        ThingDef d = customRocksTmp[i];
+                        Widgets.Label(new Rect(0, y, 280, 20), d.LabelCap);
+                        if (Widgets.ButtonText(new Rect(290, y, 20, 20), "X"))
+                        {
+                            customRocksTmp.Remove(d);
+                        }
+
+                        y += 22;
                     }
-                    y += 22;
                 }
-                Widgets.EndScrollView();
+                finally
+                {
+                    Widgets.EndScrollView();
+                }
 
                 yButtonPos += 200;
 
@@ -260,13 +277,13 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                 }
                 else
                 {
-                    int tileID = GenWorld.MouseTile();
+                    PlanetTile tile = GenWorld.MouseTile();
 
-                    SingleTile(tileID);
+                    SingleTile(tile);
                 }
             }
 
-            int clickTileId = Find.WorldSelector.selectedTile;
+            int clickTileId = Find.WorldSelector.SelectedTile;
             if (clickTileId >= 0 && clickTileId != selectedTileId)
             {
                 selectedTileId = clickTileId;
@@ -275,44 +292,45 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
         }
 
-        private void SingleTile(int tileID)
+        private void SingleTile(PlanetTile tile)
         {
-            if (tileID >= 0)
+            if (tile.tileId >= 0)
             {
-                Tile tile = Find.WorldGrid[tileID];
+                SurfaceTile surfaceTile = Find.WorldGrid[tile.tileId];
 
-                if (tile != null)
+                if (surfaceTile != null)
                 {
                     if (selectedBiome != null)
                     {
-                        if (selectedBiome != tile.biome)
+                        if (selectedBiome != surfaceTile.PrimaryBiome)
                         {
-                            tile.biome = selectedBiome;
+                            surfaceTile.PrimaryBiome = selectedBiome;
 
                             if (selectedBiome == BiomeDefOf.Ocean || selectedBiome == BiomeDefOf.Lake)
                             {
-                                tile.elevation = -400f;
+                                surfaceTile.elevation = -400f;
                             }
 
-                            worldEditor.WorldUpdater.RenderSingleTile(tileID, tile.biome.DrawMaterial, terrainSubMeshes);
+                            worldEditor.WorldUpdater.RenderSingleTile(surfaceTile.tile, surfaceTile.PrimaryBiome.DrawMaterial, terrainSubMeshes);
                         }
                     }
 
                     if (selectedHilliness != Hilliness.Undefined)
                     {
-                        if (tile.hilliness != selectedHilliness)
+                        if (tile.Tile.hilliness != selectedHilliness)
                         {
-                            tile.hilliness = selectedHilliness;
-                            Find.WorldPathGrid.RecalculatePerceivedMovementDifficultyAt(tileID);
-                            worldEditor.WorldUpdater.RenderSingleHill(tileID, hillinessSubMeshes);
+                            tile.Tile.hilliness = selectedHilliness;
+                            bool needsRecache;
+                            Find.WorldPathGrid.RecalculatePerceivedMovementDifficultyAt(tile, out needsRecache);
+                            worldEditor.WorldUpdater.RenderSingleHill(tile.tileId, hillinessSubMeshes);
                         }
                     }
 
                     if (randomizeRocks)
                     {
-                        if (customNaturalRocks.ResourceData.Keys.Contains(tileID))
+                        if (customNaturalRocks.ResourceData.Keys.Contains(tile.tileId))
                         {
-                            customNaturalRocks.ResourceData.Remove(tileID);
+                            customNaturalRocks.ResourceData.Remove(tile.tileId);
                         }
                     }
                     else
@@ -320,50 +338,55 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                         if (customRocksTmp != null)
                         {
                             customRockData.Rocks = new List<ThingDef>(customRocksTmp);
-                            if (!customNaturalRocks.ResourceData.Keys.Contains(tileID))
+                            if (!customNaturalRocks.ResourceData.Keys.Contains(tile.tileId))
                             {
-                                customNaturalRocks.ResourceData.Add(tileID, customRockData);
+                                customNaturalRocks.ResourceData.Add(tile.tileId, customRockData);
                             }
                         }
                     }
 
                     if(enableTemperatureChange)
-                        tile.temperature = temperature;
+                        tile.Tile.temperature = temperature;
 
                     if(enableElevationChange)
-                        tile.elevation = elevation;
+                        tile.Tile.elevation = elevation;
 
                     if(enableRainfallChange)
-                        tile.rainfall = rainfall;
+                        tile.Tile.rainfall = rainfall;
 
                     if (enableSwampinessChange)
-                        tile.swampiness = swampiness;
+                        tile.Tile.swampiness = swampiness;
                 }
             }
         }
 
         private void RadiusTile()
         {
-            int tileID = GenWorld.MouseTile();
-
-            List<int> radiusTiles = new List<int>();
-            Find.WorldFloodFiller.FloodFill(tileID, (int tile) => Find.WorldGrid.InBounds(tile), delegate (int tile, int dist)
+            PlanetTile planetTile = GenWorld.MouseTile();
+            
+            List<PlanetTile> startTiles = new List<PlanetTile>();
+            startTiles.Add(planetTile);
+            List<PlanetTile> radiusTiles = new List<PlanetTile>();
+            
+            var worldPathing = new WorldPathing(planetTile.Layer);
+            
+            worldPathing.FloodPathsWithCost(startTiles, (tile1, tile2) => 0, (t) => t.Tile.hilliness == Hilliness.Impassable, (t, dist) =>
             {
                 if (dist > brushRadius.max)
                     return true;
-
+            
                 if (dist >= brushRadius.min)
                 {
-                    radiusTiles.Add(tile);
+                    radiusTiles.Add(t);
                 }
-
+            
                 return false;
             });
-
+            
             foreach(var tile in radiusTiles)
             {
                 GetCustomRocksFor(tile);
-
+            
                 SingleTile(tile);
             }
         }
@@ -427,7 +450,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
             {
                 case SetType.Temperature:
                     {
-                        grid.tiles.Where(tile => tile.biome != BiomeDefOf.Ocean && tile.biome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.temperature = temperature);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome != BiomeDefOf.Ocean && tile.PrimaryBiome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.temperature = temperature);
 
                         Messages.Message("SetToAllMap_Message".Translate(GetString(type), temperature), MessageTypeDefOf.NeutralEvent, false);
 
@@ -435,7 +458,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                     }
                 case SetType.Elevation:
                     {
-                        grid.tiles.Where(tile => tile.biome != BiomeDefOf.Ocean && tile.biome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.elevation = elevation);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome != BiomeDefOf.Ocean && tile.PrimaryBiome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.elevation = elevation);
 
                         Messages.Message("SetToAllMap_Message".Translate(GetString(type), elevation), MessageTypeDefOf.NeutralEvent, false);
 
@@ -443,7 +466,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                     }
                 case SetType.Rainfall:
                     {
-                        grid.tiles.Where(tile => tile.biome != BiomeDefOf.Ocean && tile.biome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.rainfall = rainfall);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome != BiomeDefOf.Ocean && tile.PrimaryBiome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.rainfall = rainfall);
 
                         Messages.Message("SetToAllMap_Message".Translate(GetString(type), rainfall), MessageTypeDefOf.NeutralEvent, false);
 
@@ -451,7 +474,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                     }
                 case SetType.Swampiness:
                     {
-                        grid.tiles.Where(tile => tile.biome != BiomeDefOf.Ocean && tile.biome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.swampiness = swampiness);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome != BiomeDefOf.Ocean && tile.PrimaryBiome != BiomeDefOf.Lake).ToList().ForEach(tile => tile.swampiness = swampiness);
 
                         Messages.Message("SetToAllMap_Message".Translate(GetString(type), swampiness), MessageTypeDefOf.NeutralEvent, false);
 
@@ -474,7 +497,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
             {
                 case SetType.Temperature:
                     {
-                        grid.tiles.Where(tile => tile.biome == selectedBiome).ToList().ForEach(tile => tile.temperature = temperature);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome == selectedBiome).ToList().ForEach(tile => tile.temperature = temperature);
 
                         Messages.Message("SetToAllBiomes_Message".Translate(GetString(type), temperature, selectedBiome.defName), MessageTypeDefOf.NeutralEvent, false);
 
@@ -482,7 +505,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                     }
                 case SetType.Elevation:
                     {
-                        grid.tiles.Where(tile => tile.biome == selectedBiome).ToList().ForEach(tile => tile.elevation = elevation);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome == selectedBiome).ToList().ForEach(tile => tile.elevation = elevation);
 
                         Messages.Message("SetToAllBiomes_Message".Translate(GetString(type), elevation, selectedBiome.defName), MessageTypeDefOf.NeutralEvent, false);
 
@@ -490,7 +513,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                     }
                 case SetType.Rainfall:
                     {
-                        grid.tiles.Where(tile => tile.biome == selectedBiome).ToList().ForEach(tile => tile.rainfall = rainfall);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome == selectedBiome).ToList().ForEach(tile => tile.rainfall = rainfall);
 
                         Messages.Message("SetToAllBiomes_Message".Translate(GetString(type), rainfall, selectedBiome.defName), MessageTypeDefOf.NeutralEvent, false);
 
@@ -498,7 +521,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                     }
                 case SetType.Swampiness:
                     {
-                        grid.tiles.Where(tile => tile.biome == selectedBiome).ToList().ForEach(tile => tile.swampiness = swampiness);
+                        grid.Tiles.Where(tile => tile.PrimaryBiome == selectedBiome).ToList().ForEach(tile => tile.swampiness = swampiness);
 
                         Messages.Message("SetToAllBiomes_Message".Translate(GetString(type), swampiness, selectedBiome.defName), MessageTypeDefOf.NeutralEvent, false);
 

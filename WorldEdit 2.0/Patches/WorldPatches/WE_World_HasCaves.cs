@@ -16,11 +16,11 @@ namespace WorldEdit_2_0.Patches.WorldPatches
     {
         private static GameComponent_CustomNaturalRocks customNaturalRocks => Current.Game.GetComponent<GameComponent_CustomNaturalRocks>();
 
-        public static bool Prefix(int tile, ref bool __result)
+        public static bool Prefix(PlanetTile tile, ref bool __result)
         {
-            if (customNaturalRocks.ResourceData.Keys.Contains(tile))
+            if (customNaturalRocks.ResourceData.Keys.Contains(tile.tileId))
             {
-                __result = customNaturalRocks.ResourceData[tile].Caves;
+                __result = customNaturalRocks.ResourceData[tile.tileId].Caves;
                 return false;
             }
 

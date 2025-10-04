@@ -24,10 +24,10 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
 
         private RoadDef selectedRoad;
 
-        private int startRoadTile;
-        private int endRoadTile;
+        private PlanetTile startRoadTile;
+        private PlanetTile endRoadTile;
 
-        private WorldLayer roadsLayer => roadsEditor.RoadsLayer;
+        private WorldDrawLayer roadsLayer => roadsEditor.RoadsLayer;
 
         private bool removeMode;
 

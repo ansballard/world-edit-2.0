@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using Verse;
 using WorldEdit_2_0.MainEditor.Models;
+using Newtonsoft.Json;
 
 namespace WorldEdit_2_0.MainEditor.Tiles
 {
@@ -23,7 +24,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
         public List<BiomeDef> AvaliableBiomes { get; private set; }
 
-        public Dictionary<string, WorldLayer> Layers { get; private set; }
+        public Dictionary<string, WorldDrawLayer> Layers { get; private set; }
         public Dictionary<string, List<LayerSubMesh>> LayersSubMeshes { get; private set; }
 
         public TileEditor()
@@ -33,20 +34,27 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
         public override void WorldFinalizeInit()
         {
-            FieldInfo fieldlayers = typeof(WorldRenderer).GetField("layers", BindingFlags.NonPublic | BindingFlags.Instance);
-            FieldInfo fieldMeshes = typeof(WorldLayer).GetField("subMeshes", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+            // FieldInfo fieldlayers = typeof(WorldRenderer).GetField("layers", BindingFlags.NonPublic | BindingFlags.Instance);
+            FieldInfo fieldMeshes = typeof(WorldDrawLayer).GetField("subMeshes", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
                 | BindingFlags.Static);
 
-            var tempLayers = fieldlayers.GetValue(Find.World.renderer) as List<WorldLayer>;
-            Layers = new Dictionary<string, WorldLayer>(tempLayers.Count);
+            // var tempLayers = fieldlayers.GetValue(Find.World.renderer) as List<WorldDrawLayer> ?? new List<WorldDrawLayer>();
+            var tempLayers = Find.World.renderer.AllDrawLayers.ToList();
+            Layers = new Dictionary<string, WorldDrawLayer>(tempLayers.Count);
             LayersSubMeshes = new Dictionary<string, List<LayerSubMesh>>(tempLayers.Count);
+            Log.Message($"ANSB fieldMeshes: #{JsonConvert.SerializeObject(fieldMeshes)}");
             foreach (var layer in tempLayers)
             {
-                if (!Layers.ContainsKey(layer.GetType().Name))
+                var name = layer.GetType().Name;
+                var mesh = fieldMeshes?.GetValue(layer);
+                Log.Message($"ANSB layer.name: #{name}");
+                Log.Message($"ANSB fieldMeshes: #{JsonConvert.SerializeObject(fieldMeshes)}");
+                Log.Message($"ANSB mesh: #{JsonConvert.SerializeObject(mesh)}");
+                if (!Layers.ContainsKey(name))
                 {
-                    Layers.Add(layer.GetType().Name, layer);
-                    List<LayerSubMesh> meshes = fieldMeshes.GetValue(layer) as List<LayerSubMesh>;
-                    LayersSubMeshes.Add(layer.GetType().Name, meshes);
+                    Layers.Add(name, layer as WorldDrawLayer);
+                    var meshes = fieldMeshes?.GetValue(layer) as List<LayerSubMesh> ?? new List<LayerSubMesh>();
+                    LayersSubMeshes.Add(name, meshes);
                 }
             }
         }
@@ -62,16 +70,16 @@ namespace WorldEdit_2_0.MainEditor.Tiles
             WorldGrid grid = Find.WorldGrid;
             if (oceanAlso)
             {
-                grid.tiles.ForEach(tile =>
-                {
-                    tile.biome = biome;
-                });
+                foreach(var tile in grid.Tiles) {
+                    // should handle secondary biome
+                    tile.PrimaryBiome = biome;
+                }
             }
             else
             {
-                foreach (var tile in grid.tiles.Where(tile => tile.biome != BiomeDefOf.Ocean && tile.biome != BiomeDefOf.Lake))
+                foreach (var tile in grid.Tiles.Where(tile => tile.PrimaryBiome != BiomeDefOf.Ocean && tile.PrimaryBiome != BiomeDefOf.Lake))
                 {
-                    tile.biome = biome;
+                    tile.PrimaryBiome = biome;
                 }
             }
 
@@ -81,9 +89,9 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
                 foreach (var layer in Layers)
                 {
-                    LayersSubMeshes[layer.Key].Clear();
+                    LayersSubMeshes?[layer.Key].Clear();
 
-                    WorldEditor.WorldEditorInstance.WorldUpdater.UpdateLayer(layer.Value);
+                    worldUpdater.UpdateLayer(layer.Value);
                 }
             }, "Updating...", doAsynchronously: false, null);
         }

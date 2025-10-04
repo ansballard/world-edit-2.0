@@ -22,7 +22,7 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
 
         public List<RoadDef> AvaliableRoads { get; private set; }
 
-        public WorldLayer RoadsLayer { get; private set; }
+        public WorldDrawLayer RoadsLayer { get; private set; }
 
         private WorldEditor worldEditor => WorldEditor.WorldEditorInstance;
 
@@ -33,14 +33,14 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
 
         public override void WorldFinalizeInit()
         {
-            RoadsLayer = WorldEditor.WorldEditorInstance.GetEditor<TileEditor>().Layers["WorldLayer_Roads"];
+            RoadsLayer = WorldEditor.WorldEditorInstance.GetEditor<TileEditor>().Layers?["WorldLayer_Roads"];
         }
 
         public void RemoveAllRoads()
         {
             for (int i = 0; i < Find.WorldGrid.TilesCount; i++)
             {
-                Tile tile = Find.WorldGrid[i];
+                SurfaceTile tile = Find.WorldGrid[i];
 
                 tile.potentialRoads = null;
             }
@@ -50,31 +50,38 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
             Messages.Message($"RoadsEditorWindow_RemoveAllRoadsInfo".Translate(), MessageTypeDefOf.NeutralEvent, false);
         }
 
-        public void CreateRoad(int tile1ID, int tile2ID, RoadDef road)
+        public void CreateRoad(PlanetTile startTile, PlanetTile endTile, RoadDef road)
         {
             WorldGrid worldGrid = Find.WorldGrid;
-            var path = Find.WorldPathFinder.FindPath(tile1ID, tile2ID, null);
-
+            var path = new WorldPathing(worldGrid.Surface).FindPath(startTile, endTile, null);
+            
             for (int i = 0; i < path.NodesLeftCount - 1; i++)
             {
                 worldGrid.OverlayRoad(path.Peek(i), path.Peek(i + 1), road);
             }
-
+            
             worldEditor.WorldUpdater.UpdateLayer(RoadsLayer);
         }
 
-        public void RemoveRoad(int tile1ID, int tile2ID)
+        public void RemoveRoad(PlanetTile startTile, PlanetTile endTile)
         {
             WorldGrid worldGrid = Find.WorldGrid;
-            var path = Find.WorldPathFinder.FindPath(tile1ID, tile2ID, null);
+            var path = new WorldPathing(worldGrid.Surface).FindPath(startTile, endTile, null);
             for (int i = 0; i < path.NodesLeftCount - 1; i++)
             {
-                Tile tile = worldGrid[path.Peek(i)];
-                tile.potentialRoads = null;
+                var tile = worldGrid[path.Peek(i)];
+                if (tile is SurfaceTile)
+                {
+                    (tile as SurfaceTile).potentialRoads = null;
+                }
             }
 
-            worldGrid[tile2ID].potentialRoads = null;
-
+            var lastTile = worldGrid[endTile];
+            if (lastTile is SurfaceTile)
+            {
+                (lastTile as SurfaceTile).potentialRoads = null;
+            }
+            
             worldEditor.WorldUpdater.UpdateLayer(RoadsLayer);
         }
     }
