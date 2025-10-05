@@ -92,7 +92,7 @@ namespace WorldEdit_2_0.MainEditor
 			GUI.EndGroup();
 		}
 
-		protected override bool CanDoNext()
+		public override bool CanDoNext()
 		{
 			if (!base.CanDoNext())
 			{

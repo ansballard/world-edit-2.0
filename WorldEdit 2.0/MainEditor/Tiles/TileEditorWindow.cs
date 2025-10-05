@@ -35,6 +35,9 @@ namespace WorldEdit_2_0.MainEditor.Tiles
         private Hilliness selectedHilliness;
 
         private int biomeDefSize;
+        
+        private WorldDrawLayer terrainLayer;
+        private WorldDrawLayer hillinessLayer;
 
         private List<LayerSubMesh> terrainSubMeshes;
         private List<LayerSubMesh> hillinessSubMeshes;
@@ -76,8 +79,11 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
             biomeDefSize = tileEditor.AvaliableBiomes.Count * 25;
 
-            terrainSubMeshes = tileEditor.LayersSubMeshes?["WorldLayer_Terrain"];
-            hillinessSubMeshes = tileEditor.LayersSubMeshes?["WorldLayer_Hills"];
+            terrainLayer = tileEditor.Layers["WorldDrawLayer_Terrain"];
+            terrainSubMeshes = terrainLayer?.subMeshes;
+            
+            hillinessLayer = tileEditor.Layers["WorldDrawLayer_Hills"];
+            hillinessSubMeshes = hillinessLayer?.subMeshes;
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -94,11 +100,11 @@ namespace WorldEdit_2_0.MainEditor.Tiles
             }
             if (row.ButtonText(Translator.Translate("TileEditorWindow_UpdateHillsLayer"), Translator.Translate("TileEditorWindow_UpdateHillsLayerInfo")))
             {
-                worldUpdater.UpdateLayer(tileEditor.Layers["WorldLayer_Hills"]);
+                worldUpdater.UpdateLayer(hillinessLayer);
             }
             if (row.ButtonText(Translator.Translate("TileEditorWindow_UpdateTerrainLayer"), Translator.Translate("TileEditorWindow_UpdateTerrainLayerInfo")))
             {
-                worldUpdater.UpdateLayer(tileEditor.Layers["WorldLayer_Terrain"]);
+                worldUpdater.UpdateLayer(terrainLayer);
             }
 
             Widgets.Label(new Rect(80, 25, 50, 20), Translator.Translate("TileEditorWindow_Biome"));
@@ -283,11 +289,11 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                 }
             }
 
-            int clickTileId = Find.WorldSelector.SelectedTile;
-            if (clickTileId >= 0 && clickTileId != selectedTileId)
+            PlanetTile clickTile = Find.WorldSelector.SelectedTile;
+            if (clickTile.tileId >= 0 && clickTile.tileId != selectedTileId)
             {
-                selectedTileId = clickTileId;
-                UpdateTileInfo(clickTileId);
+                selectedTileId = clickTile.tileId;
+                UpdateTileInfo(clickTile);
             }
 
         }
@@ -311,7 +317,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                                 surfaceTile.elevation = -400f;
                             }
 
-                            worldEditor.WorldUpdater.RenderSingleTile(surfaceTile.tile, surfaceTile.PrimaryBiome.DrawMaterial, terrainSubMeshes);
+                            worldEditor.WorldUpdater.RenderSingleTile(surfaceTile.tile, selectedBiome.DrawMaterial, terrainSubMeshes);
                         }
                     }
 
@@ -366,46 +372,38 @@ namespace WorldEdit_2_0.MainEditor.Tiles
             
             List<PlanetTile> startTiles = new List<PlanetTile>();
             startTiles.Add(planetTile);
-            List<PlanetTile> radiusTiles = new List<PlanetTile>();
             
             var worldPathing = new WorldPathing(planetTile.Layer);
             
-            worldPathing.FloodPathsWithCost(startTiles, (tile1, tile2) => 0, (t) => t.Tile.hilliness == Hilliness.Impassable, (t, dist) =>
+            var radiusTiles = worldPathing.FloodPathsWithCostForTree(startTiles, (tile1, tile2) => 0, (t) => false, (t, dist) =>
             {
-                if (dist > brushRadius.max)
-                    return true;
-            
-                if (dist >= brushRadius.min)
-                {
-                    radiusTiles.Add(t);
-                }
-            
-                return false;
+                return dist <= brushRadius.max;
             });
             
-            foreach(var tile in radiusTiles)
+            foreach(var tiles in radiusTiles)
             {
-                GetCustomRocksFor(tile);
+                foreach (var tile in tiles)
+                {
+                    GetCustomRocksFor(tile);
             
-                SingleTile(tile);
+                    SingleTile(tile);
+                }
             }
         }
 
-        private void UpdateTileInfo(int tileId)
+        private void UpdateTileInfo(PlanetTile tile)
         {
-            Tile tile = Find.WorldGrid[tileId];
+            temperatureTmpField = tile.Tile.temperature.ToString();
+            swampinessTmpField = tile.Tile.swampiness.ToString();
+            rainfallTmpField = tile.Tile.rainfall.ToString();
+            elevationTmpField = tile.Tile.elevation.ToString();
 
-            temperatureTmpField = tile.temperature.ToString();
-            swampinessTmpField = tile.swampiness.ToString();
-            rainfallTmpField = tile.rainfall.ToString();
-            elevationTmpField = tile.elevation.ToString();
+            temperature = tile.Tile.temperature;
+            swampiness = tile.Tile.swampiness;
+            rainfall = tile.Tile.rainfall;
+            elevation = tile.Tile.elevation;
 
-            temperature = tile.temperature;
-            swampiness = tile.swampiness;
-            rainfall = tile.rainfall;
-            elevation = tile.elevation;
-
-            GetCustomRocksFor(tileId);
+            GetCustomRocksFor(tile.tileId);
 
             customRocksTmp = new List<ThingDef>(customRockData.Rocks);
         }

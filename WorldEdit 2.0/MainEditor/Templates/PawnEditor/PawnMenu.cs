@@ -232,7 +232,7 @@ namespace WorldEdit_2_0.MainEditor.Templates.PawnEditor
             curPawn = GeneratePawn();
         }
 
-        protected override void DoNext()
+        public override void DoNext()
         {
             Close();
         }

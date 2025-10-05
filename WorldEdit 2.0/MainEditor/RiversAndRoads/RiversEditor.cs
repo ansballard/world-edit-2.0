@@ -25,7 +25,7 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
         private WorldEditor worldEditor => WorldEditor.WorldEditorInstance;
 
         public WorldDrawLayer RiversLayer { get; private set; }
-        public List<LayerSubMesh> SingleTileSubMesh { get; private set; }
+        public LayerSubMesh SingleTileSubMesh { get; private set; }
 
         public RiversEditor()
         {
@@ -36,8 +36,8 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
         {
             base.WorldFinalizeInit();
 
-            RiversLayer = WorldEditor.WorldEditorInstance.GetEditor<TileEditor>().Layers?["WorldLayer_Rivers"];
-            SingleTileSubMesh = WorldEditor.WorldEditorInstance.GetEditor<TileEditor>().LayersSubMeshes?["WorldLayer_SelectedTile"];
+            RiversLayer = Layers?["WorldDrawLayer_Rivers"];
+            // SingleTileSubMesh = RiversLayer?.GetSubMesh(WorldMaterials.SelectedTile);
         }
 
         public List<PlanetTile> FindOceansOrLakesAround(PlanetTile rootTile)

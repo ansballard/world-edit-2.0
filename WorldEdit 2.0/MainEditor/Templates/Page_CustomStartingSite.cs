@@ -20,7 +20,7 @@ namespace WorldEdit_2_0.MainEditor.Templates
         public override Vector2 InitialSize => Vector2.zero;
         public override string PageTitle => "SelectStartingSite".TranslateWithBackup("SelectLandingSite");
 
-        protected override float Margin => 0f;
+        public override float Margin => 0f;
 
         private GameComponent_WorldEditTemplate worldTemplate;
 
@@ -163,7 +163,7 @@ namespace WorldEdit_2_0.MainEditor.Templates
             GenUI.AbsorbClicksInRect(rect);
         }
 
-        protected override void DoNext()
+        public override void DoNext()
         {
             int selTile = Find.WorldInterface.SelectedTile;
             SettlementProximityGoodwillUtility.CheckConfirmSettle(selTile, delegate

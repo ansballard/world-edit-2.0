@@ -28,7 +28,7 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
         private PlanetTile endRiverTile;
 
         private WorldDrawLayer riversLayer => riversEditor.RiversLayer;
-        private List<LayerSubMesh> singleTileSubMesh => riversEditor.SingleTileSubMesh;
+        private LayerSubMesh singleTileSubMesh => riversEditor.SingleTileSubMesh;
 
         private bool removeMode;
 

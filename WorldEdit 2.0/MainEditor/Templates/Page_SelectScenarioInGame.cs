@@ -11,7 +11,7 @@ namespace WorldEdit_2_0.MainEditor.Templates
 {
     public class Page_SelectScenarioInGame : Page_SelectScenario
     {
-        protected override bool CanDoNext()
+        public override bool CanDoNext()
         {
             FieldInfo scen = typeof(Page_SelectScenario).GetField("curScen", BindingFlags.NonPublic | BindingFlags.Instance);
             if (scen == null)

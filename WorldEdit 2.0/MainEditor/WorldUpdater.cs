@@ -59,12 +59,28 @@ namespace WorldEdit_2_0.MainEditor
             FinalizeMesh(MeshParts.All, subMesh);
         }
 
+        public void RenderSingleTile(PlanetTile tile, Material drawMaterial, LayerSubMesh subMesh)
+        {
+            var submeshes = new List<LayerSubMesh>();
+            submeshes.Add(subMesh);
+            var tiles = new List<PlanetTile>();
+            tiles.Add(tile);
+            RenderSingleTile(tiles, drawMaterial, submeshes);
+        }
+
         public void RenderSingleTile(List<PlanetTile> tiles, Material drawMaterial, List<LayerSubMesh> subMeshes)
         {
             foreach (var tile in tiles)
             {
                 RenderSingleTile(tile, drawMaterial, subMeshes);
             }
+        }
+
+        public void RenderSingleTile(List<PlanetTile> tiles, Material drawMaterial, LayerSubMesh subMesh)
+        {
+            var submeshes = new List<LayerSubMesh>();
+            submeshes.Add(subMesh);
+            RenderSingleTile(tiles, drawMaterial, submeshes);
         }
 
         public void RenderSingleHill(int tileID, List<LayerSubMesh> subMeshes)

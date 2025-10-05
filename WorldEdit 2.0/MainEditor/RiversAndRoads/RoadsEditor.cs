@@ -33,7 +33,8 @@ namespace WorldEdit_2_0.MainEditor.RiversAndRoads
 
         public override void WorldFinalizeInit()
         {
-            RoadsLayer = WorldEditor.WorldEditorInstance.GetEditor<TileEditor>().Layers?["WorldLayer_Roads"];
+            base.WorldFinalizeInit();
+            RoadsLayer = Layers?["WorldDrawLayer_Roads"];
         }
 
         public void RemoveAllRoads()

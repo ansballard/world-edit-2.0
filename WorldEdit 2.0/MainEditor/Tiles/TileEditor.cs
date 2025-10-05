@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using UnityEngine;
 using Verse;
 using WorldEdit_2_0.MainEditor.Models;
-using Newtonsoft.Json;
 
 namespace WorldEdit_2_0.MainEditor.Tiles
 {
@@ -22,43 +21,8 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
         public override string EditorName => "WE_Settings_TileEditorKey".Translate();
 
-        public List<BiomeDef> AvaliableBiomes { get; private set; }
-
-        public Dictionary<string, WorldDrawLayer> Layers { get; private set; }
-        public Dictionary<string, List<LayerSubMesh>> LayersSubMeshes { get; private set; }
-
-        public TileEditor()
-        {
-            AvaliableBiomes = DefDatabase<BiomeDef>.AllDefsListForReading;
-        }
-
-        public override void WorldFinalizeInit()
-        {
-            // FieldInfo fieldlayers = typeof(WorldRenderer).GetField("layers", BindingFlags.NonPublic | BindingFlags.Instance);
-            FieldInfo fieldMeshes = typeof(WorldDrawLayer).GetField("subMeshes", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                | BindingFlags.Static);
-
-            // var tempLayers = fieldlayers.GetValue(Find.World.renderer) as List<WorldDrawLayer> ?? new List<WorldDrawLayer>();
-            var tempLayers = Find.World.renderer.AllDrawLayers.ToList();
-            Layers = new Dictionary<string, WorldDrawLayer>(tempLayers.Count);
-            LayersSubMeshes = new Dictionary<string, List<LayerSubMesh>>(tempLayers.Count);
-            Log.Message($"ANSB fieldMeshes: #{JsonConvert.SerializeObject(fieldMeshes)}");
-            foreach (var layer in tempLayers)
-            {
-                var name = layer.GetType().Name;
-                var mesh = fieldMeshes?.GetValue(layer);
-                Log.Message($"ANSB layer.name: #{name}");
-                Log.Message($"ANSB fieldMeshes: #{JsonConvert.SerializeObject(fieldMeshes)}");
-                Log.Message($"ANSB mesh: #{JsonConvert.SerializeObject(mesh)}");
-                if (!Layers.ContainsKey(name))
-                {
-                    Layers.Add(name, layer as WorldDrawLayer);
-                    var meshes = fieldMeshes?.GetValue(layer) as List<LayerSubMesh> ?? new List<LayerSubMesh>();
-                    LayersSubMeshes.Add(name, meshes);
-                }
-            }
-        }
-
+        public List<BiomeDef> AvaliableBiomes { get; private set; } = DefDatabase<BiomeDef>.AllDefsListForReading;
+        
         public void SetBiomeToWholeMap(BiomeDef biome, bool oceanAlso)
         {
             if (biome == null)
@@ -67,7 +31,7 @@ namespace WorldEdit_2_0.MainEditor.Tiles
                 return;
             }
 
-            WorldGrid grid = Find.WorldGrid;
+            var grid = Find.WorldGrid;
             if (oceanAlso)
             {
                 foreach(var tile in grid.Tiles) {
@@ -89,9 +53,10 @@ namespace WorldEdit_2_0.MainEditor.Tiles
 
                 foreach (var layer in Layers)
                 {
-                    LayersSubMeshes?[layer.Key].Clear();
-
-                    worldUpdater.UpdateLayer(layer.Value);
+                    if (layer.Value != null)
+                    {
+                        worldUpdater.UpdateLayer(layer.Value);
+                    }
                 }
             }, "Updating...", doAsynchronously: false, null);
         }

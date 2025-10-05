@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using WorldEdit_2_0.Settings;
@@ -21,6 +22,8 @@ namespace WorldEdit_2_0.MainEditor.Models
         protected abstract KeyCode DefaultKeyCode { get; }
 
         public virtual string EditorName { get; }
+
+        public Dictionary<string, WorldDrawLayer> Layers { get; private set; }
 
         public WorldEditor WorldEditor => WorldEditor.WorldEditorInstance;
 
@@ -46,7 +49,16 @@ namespace WorldEdit_2_0.MainEditor.Models
 
         public virtual void WorldFinalizeInit()
         {
-
+            var tempLayers = Find.World.renderer.AllDrawLayers.ToList();
+            Layers = new Dictionary<string, WorldDrawLayer>(tempLayers.Count);
+            foreach (var layer in tempLayers)
+            {
+                var name = layer.GetType().Name;
+                if (!Layers.ContainsKey(name))
+                {
+                    Layers.Add(name, layer as WorldDrawLayer);
+                }
+            }
         }
 
         public virtual void CloseEditor()
